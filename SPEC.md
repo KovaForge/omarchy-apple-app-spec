@@ -1,6 +1,6 @@
 # Omarchy Apple app spec
 
-Version 0.8, 2 January 2027. First target: iPad 7 with Omarchy A 0.6.4.
+Version 0.9, 2 January 2027. First target: iPad 7 with Omarchy A 0.6.4.
 
 **Must** is required. **Should** may be skipped with a written reason in the app's `docs/CONFORMANCE.md`.
 
@@ -194,6 +194,7 @@ Make Alt+Left and Alt+Right do Back and Forward, or nothing. They must never los
 | GR5 | **Should** keep effects simple: few full-screen layers, little blur, small textures | The chip is from 2016 and shares its memory | Choice |
 | GR6 | **Should** run a simulation at a fixed time step, apart from the drawing | The same input gives the same result, which can be tested | Choice |
 | GR7 | **Must** spend work and detail where the person looks: first what fills the screen and what they touch, last what is hidden, tiny or behind something. Before adding detail, look at it at the size and angle of real use. If nobody can see the difference, leave it out | Hidden detail costs the same heat as visible detail. In one game a beard had 15,500 triangles and each body about 30,000. With about 4,000 and 15,000, pictures at game size looked the same to us | Choice. Compared on a PC |
+| GR8 | In a game, **must** draw what stands still once, as a picture, and draw it again only when it changes. Spend the saved time on what moves | The room can then have light, shadows and detail that the chip could not draw 30 times a second | Choice. Two of our games do it, one in a browser and one in Qt Quick 3D. What it saves was not measured by itself |
 
 ### 3D on the A10
 
@@ -348,3 +349,4 @@ An app that is to ship inside Omarchy A follows their rules: a design approved f
 | 0.6 | 1 January 2027 | New: PF9 (stay cool during long use), and the window name of a Chrome game |
 | 0.7 | 2 January 2027 | Hidden windows, start time, long use and battery, in section 8. PF5 says what Qt reports, PF9 to limit the whole window. Native 3D in section 9 |
 | 0.8 | 2 January 2027 | New: GR7 (detail only where people can see it) |
+| 0.9 | 2 January 2027 | New: GR8 (draw what stands still once) |

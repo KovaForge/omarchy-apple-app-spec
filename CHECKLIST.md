@@ -1,6 +1,6 @@
 # Conformance
 
-Copy this file into your app as `docs/CONFORMANCE.md`. It follows version 0.8 of the [Omarchy Apple app spec](https://github.com/KovaForge/omarchy-apple-app-spec).
+Copy this file into your app as `docs/CONFORMANCE.md`. It follows version 0.9 of the [Omarchy Apple app spec](https://github.com/KovaForge/omarchy-apple-app-spec).
 
 - **App and version:**
 - **Devices it was used on:**
@@ -104,6 +104,7 @@ Write `yes`, `no`, `not yet` or `n/a`, and then the proof: a test, a commit, a f
 | GR5 | **Should** keep effects simple: few full-screen layers, little blur, small textures | | |
 | GR6 | **Should** run a simulation at a fixed time step, apart from the drawing | | |
 | GR7 | **Must** spend work and detail where the person looks, and leave out what nobody can see | | |
+| GR8 | In a game, **must** draw what stands still once, and again only when it changes | | |
 
 ## Sleep, lock and saving
 
