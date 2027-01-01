@@ -1,6 +1,6 @@
 # Omarchy Apple app spec
 
-Version 0.2, 1 January 2027. First target: iPad 7 with Omarchy A 0.6.4.
+Version 0.3, 1 January 2027. First target: iPad 7 with Omarchy A 0.6.4.
 
 **Must** is required. **Should** may be skipped with a written reason in the app's `docs/CONFORMANCE.md`.
 
@@ -23,6 +23,7 @@ Design for the weakest device you support, and measure on it.
 | Memory | 3 GB, shared with the graphics chip. About 2 GB is available with the desktop idle | Device |
 | Memory page size | 16 KB, not the usual 4 KB | Device |
 | Screen | 1620 x 2160 pixels at 60 Hz, scale 2, so 810 x 1080 logical pixels upright and 1080 x 810 on its side | Device |
+| System bar | At the top, 26 logical pixels (52 device pixels) at the default text size. An app that is not full screen gets 1080 x 784 on its side and 810 x 1054 upright. Lay out from the window's size, not from these numbers | Device for the bar on its side; the rest is calculated |
 | Desktop | labwc on Wayland, with a Quickshell shell. X11 programs are not a target | Device |
 | Toolkit | Qt 6.12 is installed | Device |
 | Graphics | PowerVR through Mesa. It is young, and one Mesa update broke it until the next | Device |
@@ -290,3 +291,4 @@ An app that is to ship inside Omarchy A follows their rules: a design approved f
 |---|---|---|
 | 0.1 | 1 January 2027 | First version |
 | 0.2 | 1 January 2027 | BU2 names the setting that works, with the check. New: FW7 (crash or success), PA10 (name first) |
+| 0.3 | 1 January 2027 | The height of the system bar, in section 1 |
