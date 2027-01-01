@@ -1,6 +1,6 @@
 # Conformance
 
-Copy this file into your app as `docs/CONFORMANCE.md`. It follows version 0.1 of the [Omarchy Apple app spec](https://github.com/KovaForge/omarchy-apple-app-spec).
+Copy this file into your app as `docs/CONFORMANCE.md`. It follows version 0.2 of the [Omarchy Apple app spec](https://github.com/KovaForge/omarchy-apple-app-spec).
 
 - **App and version:**
 - **Devices it was used on:**
@@ -19,13 +19,14 @@ Write `yes`, `no`, `not yet` or `n/a`, and then the proof: a test, a commit, a f
 | FW4 | **Must not** use a web page, Electron, GTK or a Python window as the user interface | | |
 | FW5 | A small tool **may** be plain QML run by `qml6`, without a compiled part | | |
 | FW6 | A toolkit of your own **must** listen for `wl_touch` | | |
+| FW7 | The C interface of a core **must** tell a crash from success | | |
 
 ## Building
 
 | No. | Rule | Met | Proof |
 |---|---|---|---|
 | BU1 | **Must** build for `-march=armv8-a` | | |
-| BU2 | With Blood, **must** set `BLOOD_CPU` | | |
+| BU2 | With Blood, **must** set `BLOOD_CPU=generic` | | |
 | BU3 | **Must** align loadable segments to 16 KB or more, and never assume 4 KB pages | | |
 | BU4 | **Must** build for `aarch64`, and **should** build for `x86_64` too, so that the app also runs on other Omarchy computers | | |
 | BU5 | **Must** build on a computer or in CI, not on the iPad | | |
@@ -152,6 +153,7 @@ Write `yes`, `no`, `not yet` or `n/a`, and then the proof: a test, a commit, a f
 | PA7 | **Must** install with `pacman -U`, keep the previous package for undo, and write down the undo steps | | |
 | PA8 | **Must** include the licence, and the origin and licence of every picture, sound and font | | |
 | PA9 | **Must** leave other packages, system settings and the desktop alone | | |
+| PA10 | **Must** settle the public name before the first package that holds real work | | |
 
 ## Testing
 

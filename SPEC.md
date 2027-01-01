@@ -1,6 +1,6 @@
 # Omarchy Apple app spec
 
-Version 0.1, 1 January 2027. First target: iPad 7 with Omarchy A 0.6.4.
+Version 0.2, 1 January 2027. First target: iPad 7 with Omarchy A 0.6.4.
 
 **Must** is required. **Should** may be skipped with a written reason in the app's `docs/CONFORMANCE.md`.
 
@@ -40,6 +40,7 @@ Design for the weakest device you support, and measure on it.
 | FW4 | **Must not** use a web page, Electron, GTK or a Python window as the user interface | Start time and memory. A browser is the heaviest thing on the device | Source |
 | FW5 | A small tool **may** be plain QML run by `qml6`, without a compiled part | No build step, and Omarchy A has a complete example | Source |
 | FW6 | A toolkit of your own **must** listen for `wl_touch` | See TO1 | Source |
+| FW7 | The C interface of a core **must** tell a crash from success. In Blood a crash inside an exported function normally returns 0, so 1 means success, and `blood_last_trap_code()` is checked on the same thread straight after each call. After a crash, stop saving and go back to the last good file | A failed save must not look like a good one | Source |
 
 Blood's own `ui` package does not listen for touch on Wayland as of `6d06fcc00`, so it cannot be the window on a tablet yet.
 
@@ -48,7 +49,7 @@ Blood's own `ui` package does not listen for touch on Wayland as of `6d06fcc00`,
 | No. | Rule | Why | How we know |
 |---|---|---|---|
 | BU1 | **Must** build for `-march=armv8-a`. Check the finished program, its bundled libraries and its language runtime for newer instructions | The A10 has neither LSE nor dot product instructions, and a program that uses one without asking first is stopped | Device (the processor's own feature list) |
-| BU2 | With Blood, **must** set `BLOOD_CPU`. Its default for Linux arm64 is ARMv8.2 with LSE and dot product | The default build will not run on an A10 | Source |
+| BU2 | With Blood, **must** set `BLOOD_CPU=generic`. Its default for Linux arm64 is ARMv8.2 with LSE and dot product | Blood's `c-host` example, built for `linux-arm64` with Blood 0.0.25, had 171 such instructions by default and none with `generic` | Checked in the built library. Running it on an A10 is **Open** |
 | BU3 | **Must** align loadable segments to 16 KB or more, and never assume 4 KB pages. Ask with `sysconf(_SC_PAGESIZE)` | A 4 KB aligned library does not load. This is common in prebuilt downloads | Device (page size) |
 | BU4 | **Must** build for `aarch64`, and **should** build for `x86_64` too, so that the app also runs on other Omarchy computers | One app for both, and quicker testing | Choice |
 | BU5 | **Must** build on a computer or in CI, not on the iPad | It has no compiler by default, and adding one brings in more than a dozen packages to clean up | Device |
@@ -223,6 +224,7 @@ These are our own rules, not legal advice. A public release for children needs a
 | PA7 | **Must** install with `pacman -U`, keep the previous package for undo, and write down the undo steps | Undo has to work without a network | Device |
 | PA8 | **Must** include the licence, and the origin and licence of every picture, sound and font | | Choice |
 | PA9 | **Must** leave other packages, system settings and the desktop alone | | Choice |
+| PA10 | **Must** settle the public name before the first package that holds real work. The name is in the app id, the package name and the data folder | A later change means moving people's files | Choice |
 
 ## 13. Where this differs from Omarchy A's guide
 
@@ -275,7 +277,7 @@ An app that is to ship inside Omarchy A follows their rules: a design approved f
 
 ## 16. Not known yet
 
-- Whether a Blood library runs well on the A10, and how it is best built for it.
+- Whether a Blood library runs well on the A10. It can be built without the newer instructions (BU2), but has not run there yet.
 - How much room the system's edge swipes need on each device.
 - Whether Qt reports a window on another workspace as hidden under labwc.
 - Real figures for start time, memory and battery use of an app that follows this spec.
@@ -287,3 +289,4 @@ An app that is to ship inside Omarchy A follows their rules: a design approved f
 | Version | Date | What |
 |---|---|---|
 | 0.1 | 1 January 2027 | First version |
+| 0.2 | 1 January 2027 | BU2 names the setting that works, with the check. New: FW7 (crash or success), PA10 (name first) |
