@@ -1,6 +1,6 @@
 # Omarchy Apple app spec
 
-Version 0.4, 1 January 2027. First target: iPad 7 with Omarchy A 0.6.4.
+Version 0.5, 1 January 2027. First target: iPad 7 with Omarchy A 0.6.4.
 
 **Must** is required. **Should** may be skipped with a written reason in the app's `docs/CONFORMANCE.md`.
 
@@ -178,6 +178,16 @@ Make Alt+Left and Alt+Right do Back and Forward, or nothing. They must never los
 | GR5 | **Should** keep effects simple: few full-screen layers, little blur, small textures | The chip is from 2016 and shares its memory | Choice |
 | GR6 | **Should** run a simulation at a fixed time step, apart from the drawing | The same input gives the same result, which can be tested | Choice |
 
+### 3D on the A10
+
+Measured with a web game in Chrome 159, an exception to FW4. The first three points come from the chip and its driver, so check them in a native app too.
+
+- **Corners cost more than points.** An eighth of the drawing size changed almost nothing, and a quarter of the triangles in the hair halved the time of a picture. Count triangles first. The game now draws about 100,000 in a picture, at 28 to 31 pictures a second.
+- **Edge smoothing (multisampling) cost about 40 ms a picture**, more than everything else together. Leave it off.
+- Large text drawn by the graphics chip showed thin lines through the letters. Drawing it once on the processor and keeping the picture avoids that.
+- Chrome's usual route, ANGLE on OpenGL on zink, crashes its graphics process in 3D pages with Mesa 27.0.0. `--use-angle=vulkan` has not crashed so far. Give such a game its own browser folder, or a Chrome that is already open ignores the setting.
+- The iPad reports a mouse as well as touch. In a web page ask for `any-pointer: coarse`, not `pointer: coarse`.
+
 ## 10. Sleep, lock and saving
 
 | No. | Rule | Why | How we know |
@@ -314,3 +324,4 @@ An app that is to ship inside Omarchy A follows their rules: a design approved f
 | 0.2 | 1 January 2027 | BU2 names the setting that works, with the check. New: FW7 (crash or success), PA10 (name first) |
 | 0.3 | 1 January 2027 | The height of the system bar, in section 1 |
 | 0.4 | 1 January 2027 | First figures from the iPad, in section 8. Blood runs on the A10 (FW3, FW7, BU2). New: BU7 (same results on ARM and PC). PF6 asks to redraw only what changed. Section 16 lists what is still open |
+| 0.5 | 1 January 2027 | What 3D costs on the A10, and the Chrome setting that works, in section 9 |
