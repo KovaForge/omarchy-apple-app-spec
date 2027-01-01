@@ -1,6 +1,6 @@
 # Omarchy Apple app spec
 
-Version 0.5, 1 January 2027. First target: iPad 7 with Omarchy A 0.6.4.
+Version 0.6, 1 January 2027. First target: iPad 7 with Omarchy A 0.6.4.
 
 **Must** is required. **Should** may be skipped with a written reason in the app's `docs/CONFORMANCE.md`.
 
@@ -138,6 +138,7 @@ Make Alt+Left and Alt+Right do Back and Forward, or nothing. They must never los
 | PF6 | **Must** avoid copying full pictures. Share the one that is already there, and make it smaller away from the capture and window threads. Redraw only the part that changed | 1620 x 2160 at four bytes is 14 MB for each copy. Blending ten full layers over the whole screen took 94 to 118 ms on the processor, too slow for anything that follows a finger | Source, Device |
 | PF7 | **Must** limit memory on purpose, including undo and caches, and say in the README how much the app uses | 3 GB is shared with the whole desktop, and the system ends programs when it runs out. Two of our apps needed more than 300 MB, see below | Device |
 | PF8 | **Must** measure on the device, before and after a change, idle and in use. Figures from a laptop do not count | A change that is free on a laptop can cost half a core here. Our game used about 150 MB on a PC and 334 MB on the iPad | Device |
+| PF9 | Anything that keeps drawing **must** run for minutes without the system slowing the processor. Check `/sys/class/thermal/cooling_device0/cur_state`: it stays 0. A steady 30 pictures a second is better than a hot 60 | From 80 degrees the processor is slowed step by step, to a tenth in our tests, and gets its full speed back only below 65. Our 3D game then took about 35 seconds to start instead of 3 | Device |
 
 **Starting targets.** They are our choice. The first figures are below the table.
 
@@ -186,6 +187,7 @@ Measured with a web game in Chrome 159, an exception to FW4. The first three poi
 - **Edge smoothing (multisampling) cost about 40 ms a picture**, more than everything else together. Leave it off.
 - Large text drawn by the graphics chip showed thin lines through the letters. Drawing it once on the processor and keeping the picture avoids that.
 - Chrome's usual route, ANGLE on OpenGL on zink, crashes its graphics process in 3D pages with Mesa 27.0.0. `--use-angle=vulkan` has not crashed so far. Give such a game its own browser folder, or a Chrome that is already open ignores the setting.
+- Chrome names its window itself, for a game at `localhost` `chrome-localhost__-Default`. Put that in the desktop file as `StartupWMClass`, or a second tap on the icon opens a second window (PA3).
 - The iPad reports a mouse as well as touch. In a web page ask for `any-pointer: coarse`, not `pointer: coarse`.
 
 ## 10. Sleep, lock and saving
@@ -325,3 +327,4 @@ An app that is to ship inside Omarchy A follows their rules: a design approved f
 | 0.3 | 1 January 2027 | The height of the system bar, in section 1 |
 | 0.4 | 1 January 2027 | First figures from the iPad, in section 8. Blood runs on the A10 (FW3, FW7, BU2). New: BU7 (same results on ARM and PC). PF6 asks to redraw only what changed. Section 16 lists what is still open |
 | 0.5 | 1 January 2027 | What 3D costs on the A10, and the Chrome setting that works, in section 9 |
+| 0.6 | 1 January 2027 | New: PF9 (stay cool during long use), and the window name of a Chrome game |

@@ -1,6 +1,6 @@
 # Conformance
 
-Copy this file into your app as `docs/CONFORMANCE.md`. It follows version 0.4 of the [Omarchy Apple app spec](https://github.com/KovaForge/omarchy-apple-app-spec).
+Copy this file into your app as `docs/CONFORMANCE.md`. It follows version 0.6 of the [Omarchy Apple app spec](https://github.com/KovaForge/omarchy-apple-app-spec).
 
 - **App and version:**
 - **Devices it was used on:**
@@ -91,6 +91,7 @@ Write `yes`, `no`, `not yet` or `n/a`, and then the proof: a test, a commit, a f
 | PF6 | **Must** avoid copying full pictures, and redraw only the part that changed | | |
 | PF7 | **Must** limit memory on purpose, including undo and caches, and say in the README how much the app uses | | |
 | PF8 | **Must** measure on the device, before and after a change, idle and in use | | |
+| PF9 | **Must** run for minutes without the system slowing the processor because of heat | | |
 
 ## Graphics
 
