@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Example
+Comment=One short line that says what it does
+Exec=example
+Icon=io.github.kovaforge.example
+Terminal=false
+StartupNotify=true
+StartupWMClass=io.github.kovaforge.example
+Categories=Utility;

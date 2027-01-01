@@ -1,0 +1,31 @@
+# Replace "example", the description, the address, the commit and the checksum.
+# The commit is a full hash that is already pushed.
+pkgname=example
+_commit=0000000000000000000000000000000000000000
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='One short line that says what it does'
+arch=('aarch64' 'x86_64')
+url='https://github.com/KovaForge/example'
+license=('MIT')
+# Name every library and every command line tool that the app starts.
+depends=('qt6-base' 'qt6-declarative' 'hicolor-icon-theme')
+makedepends=('cmake' 'ninja')
+source=("${pkgname}-${_commit}.tar.gz::${url}/archive/${_commit}.tar.gz")
+sha256sums=('REPLACE_WITH_THE_CHECKSUM')
+
+build() {
+    # Arch Linux ARM's makepkg already builds for armv8-a. Do not raise it.
+    cmake -S "${pkgname}-${_commit}" -B build -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
+    cmake --build build
+}
+
+check() {
+    QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure
+}
+
+package() {
+    DESTDIR="${pkgdir}" cmake --install build
+    install -Dm644 "${pkgname}-${_commit}/LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+}
