@@ -1,6 +1,6 @@
 # Omarchy Apple app spec
 
-Version 0.6, 1 January 2027. First target: iPad 7 with Omarchy A 0.6.4.
+Version 0.7, 2 January 2027. First target: iPad 7 with Omarchy A 0.6.4.
 
 **Must** is required. **Should** may be skipped with a written reason in the app's `docs/CONFORMANCE.md`.
 
@@ -134,11 +134,11 @@ Make Alt+Left and Alt+Right do Back and Forward, or nothing. They must never los
 | PF2 | **Must** keep at most one piece of background work of a kind in flight and drop late results. No growing queues | Two cores. A queue turns a slow moment into a long one | Source |
 | PF3 | **Must** check that a late result still belongs to what is on the screen before using it | Results arrive after a mode change, a stop or sleep | Choice, now in our Camera changes |
 | PF4 | **Must** draw only when something changes, and stop timers and animations when nothing does | Battery and heat | Choice. Device: our game drew 0 pictures and used 0.0 % of the processor while nothing moved |
-| PF5 | **Must** stop drawing, simulating and using devices while the window is hidden, and prove it with a counter in the log. The toolkit may not report another workspace as hidden | Work that nobody sees still costs battery | Choice. What Qt reports is **Open** |
+| PF5 | **Must** stop drawing, simulating and using devices while the window is hidden, and prove it with a counter in the log. Follow `QWindow::isExposed`, not `visibility`, which stays at full screen | Work that nobody sees still costs battery | Device: behind the home screen or another full-screen app, Qt reports the window as not exposed, and drawing stops by itself. Your own timers go on |
 | PF6 | **Must** avoid copying full pictures. Share the one that is already there, and make it smaller away from the capture and window threads. Redraw only the part that changed | 1620 x 2160 at four bytes is 14 MB for each copy. Blending ten full layers over the whole screen took 94 to 118 ms on the processor, too slow for anything that follows a finger | Source, Device |
 | PF7 | **Must** limit memory on purpose, including undo and caches, and say in the README how much the app uses | 3 GB is shared with the whole desktop, and the system ends programs when it runs out. Two of our apps needed more than 300 MB, see below | Device |
 | PF8 | **Must** measure on the device, before and after a change, idle and in use. Figures from a laptop do not count | A change that is free on a laptop can cost half a core here. Our game used about 150 MB on a PC and 334 MB on the iPad | Device |
-| PF9 | Anything that keeps drawing **must** run for minutes without the system slowing the processor. Check `/sys/class/thermal/cooling_device0/cur_state`: it stays 0. A steady 30 pictures a second is better than a hot 60 | From 80 degrees the processor is slowed step by step, to a tenth in our tests, and gets its full speed back only below 65. Our 3D game then took about 35 seconds to start instead of 3 | Device |
+| PF9 | Anything that keeps drawing **must** run for minutes without the system slowing the processor. Check `/sys/class/thermal/cooling_device0/cur_state`: it stays 0. A steady 30 pictures a second is better than a hot 60. Limit the whole window, not one part of it: anything else that moves keeps it at 60 | From 80 degrees the processor is slowed step by step, to a tenth in our tests, and gets its full speed back only below 65. Our 3D game then took about 35 seconds to start instead of 3 | Device |
 
 **Starting targets.** They are our choice. The first figures are below the table.
 
@@ -168,6 +168,21 @@ Make Alt+Left and Alt+Right do Back and Forward, or nothing. They must never los
 - **Sound** reached the speaker 11 to 12 ms after the request from a stream that was already open, and 37 ms from a new one. These are the sound system's own estimates. Open the stream before it is needed.
 - **Battery:** the gauge has a new value only about every 30 seconds. Measure for several minutes, or the figure is one reading.
 
+**Hidden, start, long use and battery, 2 January 2027.** The 3D game is OmaSalon 0.1.0 in development: Qt Quick 3D, a room, a person and up to 900 strands of hair that move, full screen, playing by itself and held at 30 pictures a second.
+
+| What | 3D game | OmaSalon 0.0.9 (flat) | Calculator |
+|---|---|---|---|
+| Start of the program to the first picture | 0.3 s | 0.4 s | 0.2 s |
+| The same with no files in memory | 0.5 s | Not measured | Not measured |
+| The same with no saved shaders | 0.7 s | Not measured | Not measured |
+| Hidden behind the home screen | 0 pictures | 0.0 % of one core | Not measured |
+| Hidden behind another full-screen app | Not exposed, pictures not counted | Not measured | Not measured |
+
+- **Start** is counted from the program's start to the first picture it hands to the screen. The tap and the home screen's own work come on top, and the first picture may not be complete yet.
+- **Hidden:** drawing stopped within half a second. The test's own timer kept running and used about 10 % of a core, so stop timers yourself (PF5). Three of our apps that had nothing to do used 0.0 to 0.1 % while hidden.
+- **Warm:** over 7 minutes the 3D game kept 30 pictures a second, with the slowest 5 % at 37 ms or less, and the processor was never slowed. Its sensors stood at 61 to 70 degrees on average in the last three minutes. We stopped both long runs, after 4 and 7 minutes, when one sensor reached 78 for a moment. At 60 pictures a second the same game reached 81 within 12 seconds.
+- **Battery:** playing took about 2.6 W more than the home screen with the same brightness, as the difference between two gauge readings on the same USB supply. What the iPad uses in all, unplugged, is not measured.
+
 ## 9. Graphics
 
 | No. | Rule | Why | How we know |
@@ -182,6 +197,8 @@ Make Alt+Left and Alt+Right do Back and Forward, or nothing. They must never los
 ### 3D on the A10
 
 Measured with a web game in Chrome 159, an exception to FW4. The first three points come from the chip and its driver, so check them in a native app too.
+
+**In a native app** with Qt Quick 3D 6.12.1 and about 85,000 triangles in a picture, the chip kept up 60 pictures a second without edge smoothing, but got too hot within 12 seconds. At 30 it used about 24 % of one core and 175 MB. With edge smoothing and moving shadows it was too hot within 3 seconds. Drawing straight on Vulkan used about 40 MB less than OpenGL on Vulkan. Expressions as morph targets with positions **and** normals showed the wrong shape from the second target on, and positions alone were right.
 
 - **Corners cost more than points.** An eighth of the drawing size changed almost nothing, and a quarter of the triangles in the hair halved the time of a picture. Count triangles first. The game now draws about 100,000 in a picture, at 28 to 31 pictures a second.
 - **Edge smoothing (multisampling) cost about 40 ms a picture**, more than everything else together. Leave it off.
@@ -309,11 +326,11 @@ An app that is to ship inside Omarchy A follows their rules: a design approved f
 ## 16. Not known yet
 
 - How much room the system's edge swipes need on each device.
-- Whether Qt reports a window on another workspace as hidden under labwc.
-- Start time of an app on the iPad, and how much battery it uses. Our runs were too short to tell.
+- Whether Qt reports a minimised window, or one on another workspace, as hidden under labwc.
+- Time from the tap on an icon to the first picture, and how long the battery lasts unplugged in one app.
 - Delay from a real finger or the Pencil to light on the screen, and from a finger to the sound you hear.
 - Whether a higher least speed for the processor makes a game steady at 60 pictures a second, and what that costs in battery.
-- Speed after a long time in use, when the iPad is warm.
+- Speed after more than seven minutes in use, and in a warm room or a case.
 - What an app should do when the on-screen keyboard is already open for something else. It covered the lower quarter of our game.
 - Pencil pressure, and when the kernel will support it.
 - A package source for our builds, so that system updates never replace them.
@@ -328,3 +345,4 @@ An app that is to ship inside Omarchy A follows their rules: a design approved f
 | 0.4 | 1 January 2027 | First figures from the iPad, in section 8. Blood runs on the A10 (FW3, FW7, BU2). New: BU7 (same results on ARM and PC). PF6 asks to redraw only what changed. Section 16 lists what is still open |
 | 0.5 | 1 January 2027 | What 3D costs on the A10, and the Chrome setting that works, in section 9 |
 | 0.6 | 1 January 2027 | New: PF9 (stay cool during long use), and the window name of a Chrome game |
+| 0.7 | 2 January 2027 | Hidden windows, start time, long use and battery, in section 8. PF5 says what Qt reports, PF9 to limit the whole window. Native 3D in section 9 |

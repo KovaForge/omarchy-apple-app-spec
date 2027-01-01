@@ -1,6 +1,6 @@
 # Conformance
 
-Copy this file into your app as `docs/CONFORMANCE.md`. It follows version 0.6 of the [Omarchy Apple app spec](https://github.com/KovaForge/omarchy-apple-app-spec).
+Copy this file into your app as `docs/CONFORMANCE.md`. It follows version 0.7 of the [Omarchy Apple app spec](https://github.com/KovaForge/omarchy-apple-app-spec).
 
 - **App and version:**
 - **Devices it was used on:**
