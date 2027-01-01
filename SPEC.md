@@ -1,6 +1,6 @@
 # Omarchy Apple app spec
 
-Version 0.3, 1 January 2027. First target: iPad 7 with Omarchy A 0.6.4.
+Version 0.4, 1 January 2027. First target: iPad 7 with Omarchy A 0.6.4.
 
 **Must** is required. **Should** may be skipped with a written reason in the app's `docs/CONFORMANCE.md`.
 
@@ -37,11 +37,11 @@ Design for the weakest device you support, and measure on it.
 |---|---|---|---|
 | FW1 | **Must** use Qt 6 and Qt Quick for the window, touch, text and drawing, unless the app documents why not | It is installed, it handles touch and the on-screen keyboard, and the system's own apps use it | Source |
 | FW2 | **Must** keep the logic in a core without any user interface: document, game rules, simulation, files, undo | It can be tested on any computer without a screen, and the window can be replaced | Choice |
-| FW3 | New cores **should** be written in [Blood](https://github.com/ShareX/blood) as a static library with a C interface. C++ is the fallback, behind the same interface | One language for our tools, with predictable memory use | Choice. Blood on the A10 is **Open** |
+| FW3 | New cores **should** be written in [Blood](https://github.com/ShareX/blood) as a static library with a C interface. C++ is the fallback, behind the same interface | One language for our tools, with predictable memory use | Choice. Device: a drawing core in Blood 0.0.25 ran on the A10, gave the same picture as on a PC, and drew up to 30 % faster than the same core in C++ |
 | FW4 | **Must not** use a web page, Electron, GTK or a Python window as the user interface | Start time and memory. A browser is the heaviest thing on the device | Source |
 | FW5 | A small tool **may** be plain QML run by `qml6`, without a compiled part | No build step, and Omarchy A has a complete example | Source |
 | FW6 | A toolkit of your own **must** listen for `wl_touch` | See TO1 | Source |
-| FW7 | The C interface of a core **must** tell a crash from success. In Blood a crash inside an exported function normally returns 0, so 1 means success, and `blood_last_trap_code()` is checked on the same thread straight after each call. After a crash, stop saving and go back to the last good file | A failed save must not look like a good one | Source |
+| FW7 | The C interface of a core **must** tell a crash from success. In Blood a crash inside an exported function normally returns 0, so 1 means success, and `blood_last_trap_code()` is checked on the same thread straight after each call. After a crash, stop saving and go back to the last good file | A failed save must not look like a good one | Device: a crash on purpose returned 0 with its code, and the program went on |
 
 Blood's own `ui` package does not listen for touch on Wayland as of `6d06fcc00`, so it cannot be the window on a tablet yet.
 
@@ -50,11 +50,12 @@ Blood's own `ui` package does not listen for touch on Wayland as of `6d06fcc00`,
 | No. | Rule | Why | How we know |
 |---|---|---|---|
 | BU1 | **Must** build for `-march=armv8-a`. Check the finished program, its bundled libraries and its language runtime for newer instructions | The A10 has neither LSE nor dot product instructions, and a program that uses one without asking first is stopped | Device (the processor's own feature list) |
-| BU2 | With Blood, **must** set `BLOOD_CPU=generic`. Its default for Linux arm64 is ARMv8.2 with LSE and dot product | Blood's `c-host` example, built for `linux-arm64` with Blood 0.0.25, had 171 such instructions by default and none with `generic` | Checked in the built library. Running it on an A10 is **Open** |
+| BU2 | With Blood, **must** set `BLOOD_CPU=generic`. Its default for Linux arm64 is ARMv8.2 with LSE and dot product | Blood's `c-host` example, built for `linux-arm64` with Blood 0.0.25, had 171 such instructions by default and none with `generic` | Device: the default build was stopped with an illegal instruction, the `generic` build ran |
 | BU3 | **Must** align loadable segments to 16 KB or more, and never assume 4 KB pages. Ask with `sysconf(_SC_PAGESIZE)` | A 4 KB aligned library does not load. This is common in prebuilt downloads | Device (page size) |
 | BU4 | **Must** build for `aarch64`, and **should** build for `x86_64` too, so that the app also runs on other Omarchy computers | One app for both, and quicker testing | Choice |
 | BU5 | **Must** build on a computer or in CI, not on the iPad | It has no compiler by default, and adding one brings in more than a dozen packages to clean up | Device |
 | BU6 | **Must** build a package from a pushed commit, never from a folder with unsaved changes | We had to ask around which commit a build on the iPad came from | Device |
+| BU7 | If a C or C++ part computes pixels or a simulation that must match between computers, **must** build it with `-ffp-contract=off` | GCC merges float operations on ARM by default, and the results then differ from a PC | Device: with it, the PC and the A10 gave the same picture |
 
 Check a finished program:
 
@@ -132,13 +133,13 @@ Make Alt+Left and Alt+Right do Back and Forward, or nothing. They must never los
 | PF1 | **Must** never block the window's thread. Files, devices, the network and heavy work go to other threads, and the answer comes back as a message | Opening a camera can take seconds | Source |
 | PF2 | **Must** keep at most one piece of background work of a kind in flight and drop late results. No growing queues | Two cores. A queue turns a slow moment into a long one | Source |
 | PF3 | **Must** check that a late result still belongs to what is on the screen before using it | Results arrive after a mode change, a stop or sleep | Choice, now in our Camera changes |
-| PF4 | **Must** draw only when something changes, and stop timers and animations when nothing does | Battery and heat | Choice |
+| PF4 | **Must** draw only when something changes, and stop timers and animations when nothing does | Battery and heat | Choice. Device: our game drew 0 pictures and used 0.0 % of the processor while nothing moved |
 | PF5 | **Must** stop drawing, simulating and using devices while the window is hidden, and prove it with a counter in the log. The toolkit may not report another workspace as hidden | Work that nobody sees still costs battery | Choice. What Qt reports is **Open** |
-| PF6 | **Must** avoid copying full pictures. Share the one that is already there, and make it smaller away from the capture and window threads | 1620 x 2160 at four bytes is 14 MB for each copy | Source |
-| PF7 | **Must** limit memory on purpose, including undo and caches, and say in the README how much the app uses | 3 GB is shared with the whole desktop, and the system ends programs when it runs out | Device |
-| PF8 | **Must** measure on the device, before and after a change, idle and in use. Figures from a laptop do not count | A change that is free on a laptop can cost half a core here | Choice |
+| PF6 | **Must** avoid copying full pictures. Share the one that is already there, and make it smaller away from the capture and window threads. Redraw only the part that changed | 1620 x 2160 at four bytes is 14 MB for each copy. Blending ten full layers over the whole screen took 94 to 118 ms on the processor, too slow for anything that follows a finger | Source, Device |
+| PF7 | **Must** limit memory on purpose, including undo and caches, and say in the README how much the app uses | 3 GB is shared with the whole desktop, and the system ends programs when it runs out. Two of our apps needed more than 300 MB, see below | Device |
+| PF8 | **Must** measure on the device, before and after a change, idle and in use. Figures from a laptop do not count | A change that is free on a laptop can cost half a core here. Our game used about 150 MB on a PC and 334 MB on the iPad | Device |
 
-**Starting targets.** They are our choice and not yet measured with an app of ours. The first apps will correct them.
+**Starting targets.** They are our choice. The first figures are below the table.
 
 | What | Target |
 |---|---|
@@ -148,6 +149,23 @@ Make Alt+Left and Alt+Right do Back and Forward, or nothing. They must never los
 | Idle and visible | Under 1 % of one core |
 | Hidden | 0 pictures drawn |
 | Memory | Under 300 MB, or the app's own limit with a reason |
+
+**Measured on the iPad 7, 1 January 2027.** Short runs in the full screen with touches made up by the test, while other apps were open. The drawing test is a canvas of 2160 x 1620 with ten full layers and nothing else. The game is an early OmaSalon, 0.0.2.
+
+| What | Drawing test | Game |
+|---|---|---|
+| Pictures a second in use | 60 | About 51, so below the target |
+| Slowest 5 % between two pictures | 19 ms or more | 32 ms or more |
+| Touch event to picture, middle value | 18 ms with a thin line, 34 ms with wide brushes | Not measured |
+| Memory at most | 339 MB | 334 MB |
+| Processor in use | Not measured | 50 to 58 % of one core |
+| Visible and at rest | Not measured | 0 pictures, 0.0 % |
+
+- **Touch to picture** starts when the app receives the touch and ends when it hands over the picture. The touch screen before it and the display after it come on top.
+- **The processor slows down between pictures**, to as little as 172 MHz. This is probably why the game misses 60 although its work for one picture is small. It is not proven yet.
+- **Saving 2 MB** to a new file, with flush and rename as in SL2, took about 20 ms. That is longer than one picture at 60 Hz, so it belongs on another thread (PF1).
+- **Sound** reached the speaker 11 to 12 ms after the request from a stream that was already open, and 37 ms from a new one. These are the sound system's own estimates. Open the stream before it is needed.
+- **Battery:** the gauge has a new value only about every 30 seconds. Measure for several minutes, or the figure is one reading.
 
 ## 9. Graphics
 
@@ -278,10 +296,13 @@ An app that is to ship inside Omarchy A follows their rules: a design approved f
 
 ## 16. Not known yet
 
-- Whether a Blood library runs well on the A10. It can be built without the newer instructions (BU2), but has not run there yet.
 - How much room the system's edge swipes need on each device.
 - Whether Qt reports a window on another workspace as hidden under labwc.
-- Real figures for start time, memory and battery use of an app that follows this spec.
+- Start time of an app on the iPad, and how much battery it uses. Our runs were too short to tell.
+- Delay from a real finger or the Pencil to light on the screen, and from a finger to the sound you hear.
+- Whether a higher least speed for the processor makes a game steady at 60 pictures a second, and what that costs in battery.
+- Speed after a long time in use, when the iPad is warm.
+- What an app should do when the on-screen keyboard is already open for something else. It covered the lower quarter of our game.
 - Pencil pressure, and when the kernel will support it.
 - A package source for our builds, so that system updates never replace them.
 
@@ -292,3 +313,4 @@ An app that is to ship inside Omarchy A follows their rules: a design approved f
 | 0.1 | 1 January 2027 | First version |
 | 0.2 | 1 January 2027 | BU2 names the setting that works, with the check. New: FW7 (crash or success), PA10 (name first) |
 | 0.3 | 1 January 2027 | The height of the system bar, in section 1 |
+| 0.4 | 1 January 2027 | First figures from the iPad, in section 8. Blood runs on the A10 (FW3, FW7, BU2). New: BU7 (same results on ARM and PC). PF6 asks to redraw only what changed. Section 16 lists what is still open |

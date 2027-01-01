@@ -23,8 +23,8 @@ How to build apps and games that feel at home on an iPad running [Omarchy A](htt
 
 | App | What it is | State |
 |---|---|---|
-| [OmaSalon](https://github.com/KovaForge/omasalon) | Hair salon game for children | Specified, not built yet |
-| A drawing app, not public yet | Touch and pen drawing | Specified, not built yet |
+| [OmaSalon](https://github.com/KovaForge/omasalon) | Hair salon game for children | Early versions, tried on an iPad 7 |
+| A drawing app, not public yet | Touch and pen drawing | Foundation tested on an iPad 7, app not built yet |
 
 ## Relation to Omarchy A's own guide
 
