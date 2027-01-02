@@ -6,6 +6,8 @@ How to build apps and games that feel at home on an iPad running [Omarchy A](htt
 - **[CHECKLIST.md](CHECKLIST.md):** copy it into your app as `docs/CONFORMANCE.md` and fill it in.
 - **[templates/](templates):** a launcher entry and a package recipe to start from.
 
+**Making a game?** Follow the [Omarchy Apple game spec](https://github.com/kovaforge-games/omarchy-apple-game-spec) as well: frame rate, budgets, heat and a lag test for the iPad 7.
+
 ## The ten that matter most
 
 1. Handle touch yourself. A window that does not listen for touch gets no finger input at all.
